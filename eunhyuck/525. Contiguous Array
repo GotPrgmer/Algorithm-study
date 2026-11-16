@@ -1,0 +1,25 @@
+class Solution:
+    def findMaxLength(self, nums: List[int]) -> int:
+        prefix=[0 for _ in range(len(nums))]
+        dict_={}
+        zc=0
+        oc=0
+        ans=0
+        m=-1
+        for i,n in enumerate(nums):
+            if n==0:zc+=1
+            if n==1:oc+=1
+            prefix[i]=zc-oc
+        prefix=[0]+prefix
+        for i,n in enumerate(prefix):
+            if n not in dict_:
+                dict_[n]=[i,-1]
+            else:
+                dict_[n]=[dict_[n][0],i]
+        for k in dict_:
+            if dict_[k][1]==-1:continue
+            ans=max(ans,dict_[k][1]-dict_[k][0])
+        return ans
+
+        
+        
