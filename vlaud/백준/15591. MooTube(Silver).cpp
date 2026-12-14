@@ -67,8 +67,9 @@ using namespace std;
 #define endl '\n'
 using int3 = tuple<int, int, int>;
 
-int n, q;
+int n, q; // 노드 개수, 문자 개수
 
+// 유니온 파인드
 class DSU
 {
 public:
@@ -115,45 +116,46 @@ int main()
 	ios::sync_with_stdio(0);
 	cin.tie(0); cout.tie(0);
 
-	cin >> n >> q;
+	cin >> n >> q; // 노드와 쿼리 개수 입력
 
-	vector<int3> links, query;
+	vector<int3> links, query; // 간선, 쿼리 배열
 
 	for (int i = 0; i < n - 1; i++)
 	{
-		int u, v, r;
+		int u, v, r; // u,v: 연결된 두 노드, r: usado
 		cin >> u >> v >> r;
-		links.emplace_back(r, u, v);
+		links.emplace_back(r, u, v); // usado가 앞에 가게 삽입
 	}
 
 	for (int i = 0; i < q; i++)
 	{
-		int k, v;
+		int k, v; // 요구 usado와 시작 노드
 		cin >> k >> v;
-		query.emplace_back(k, v, i);
+		query.emplace_back(k, v, i); // k, v, 쿼리 순서 인덱스 삽입
 	}
 
-	sort(begin(links), end(links), greater<int3>());
-	sort(begin(query), end(query), greater<int3>());
+	sort(begin(links), end(links), greater<int3>()); // 가장 큰 usado 기준으로 내림차순 정렬
+	sort(begin(query), end(query), greater<int3>()); // 가장 큰 요구 usado 기준 내림차순 정렬
 	DSU ds(n);
 
-	vector<int> res(q);
+	vector<int> res(q); // 답 배열
 	int idx = 0;
 
+	// [요구 usado, 시작 노드, 질문 인덱스]
 	for (const auto& [k, qv, i] : query)
 	{
-		while (idx < links.size() && get<0>(links[idx]) >= k)
+		while (idx < links.size() && get<0>(links[idx]) >= k) // 요구 usado 값 이상인 간선들 전부 집합 연결
 		{
-			const auto& [r, lu, lv] = links[idx];
-			ds.merge(lu, lv);
+			const auto& [r, lu, lv] = links[idx]; // [usado, u, v] = 현재 인덱스
+			ds.merge(lu, lv); // 집합 연결
 			idx++;
 		}
-		res[i] = ds.getsize(qv) - 1;
+		res[i] = ds.getsize(qv) - 1; // res[질문 인덱스] = 시작노드의 집합 크기 -1 할당
 	}
 
 	for (int i = 0; i < q; i++)
 	{
-		cout << res[i] << endl;
+		cout << res[i] << endl; // 답 순서대로 출력
 	}
 	return 0;
 }
