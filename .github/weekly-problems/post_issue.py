@@ -1,6 +1,7 @@
 """매주 LeetCode 3문제 + 백준 3문제를 GitHub 이슈로 올린다.
 
-이미 이슈에 올라간 링크는 건너뛰므로 진행 상황을 따로 저장하지 않는다.
+leetcode_locked.txt 에 있는 잠긴(프리미엄) 문제는 건너뛰고 다음 문제로 채운다.
+이미 이슈에 올라간 링크도 건너뛰므로 진행 상황을 따로 저장하지 않는다.
 DRY_RUN=true 이면 이슈를 만들지 않고 내용만 출력한다.
 """
 import json
@@ -46,9 +47,9 @@ def problem_keys(text):
     return keys | {("baekjoon", n) for n in re.findall(r"acmicpc\.net/problem/(\d+)", text)}
 
 
-def pick(filename, posted):
+def pick(filename, skip):
     links = (HERE / filename).read_text().split()
-    return [link for link in links if not problem_keys(link) & posted][:PER_SITE]
+    return [link for link in links if not problem_keys(link) & skip][:PER_SITE]
 
 
 def already_posted(issues, monday):
@@ -74,7 +75,8 @@ def main():
         return
 
     posted = problem_keys("\n".join(i["body"] or "" for i in issues))
-    leetcode, baekjoon = pick("leetcode.txt", posted), pick("baekjoon.txt", posted)
+    locked = problem_keys((HERE / "leetcode_locked.txt").read_text())
+    leetcode, baekjoon = pick("leetcode.txt", posted | locked), pick("baekjoon.txt", posted)
     sections = []
     if leetcode:
         sections.append("\n".join(leetcode))
