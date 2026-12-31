@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "7 0 * * 1" # 매주 월요일 09:07 (KST)
   push: # 이 파일을 수정해 올리면 바로 실행 (이번 주 이슈가 이미 있으면 건너뜀)
-    branches: [master]
+    branches: [main]
     paths: [".github/workflows/weekly-problems.yml"]
   workflow_dispatch:
     inputs:
